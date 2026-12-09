@@ -207,6 +207,17 @@
             </label>
           </div>
 
+          <div class="flex items-center justify-between mb-3 pb-3 border-b border-roseBorder">
+            <div>
+              <p class="font-medium text-xs text-cocoa">Self-Pickup Option</p>
+              <p class="text-[10px] text-mauve">Show Self-Pickup tab at checkout</p>
+            </div>
+            <label class="relative inline-flex items-center cursor-pointer">
+              <input type="checkbox" id="admin-pickup-toggle" class="sr-only peer" onchange="togglePickupOption(this.checked)">
+              <div class="w-10 h-5 bg-roseBorder peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-roseBorder after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-dustyRose"></div>
+            </label>
+          </div>
+
           <div class="grid grid-cols-2 gap-2 mb-3">
             <div>
               <label class="text-[10px] text-mauve block mb-1">Opening Time</label>
@@ -409,7 +420,7 @@
           <div class="bg-blush p-4 rounded-2xl border border-roseBorder my-4 space-y-3">
             <h4 class="font-serif text-xs font-bold text-deepRose uppercase tracking-wider">Fulfillment & Customer Details</h4>
             
-            <div class="flex bg-petal p-1 rounded-xl">
+            <div id="fulfillment-toggle-container" class="hidden flex bg-petal p-1 rounded-xl">
               <button id="btn-delivery" onclick="setFulfillment('Delivery')" class="flex-1 py-2 text-xs font-medium rounded-lg bg-dustyRose shadow-sm text-white transition-all">Local Delivery</button>
               <button id="btn-pickup" onclick="setFulfillment('Self-Pickup')" class="flex-1 py-2 text-xs font-medium rounded-lg text-mauve hover:text-deepRose transition-all bg-transparent">Self-Pickup</button>
             </div>
@@ -705,6 +716,7 @@
 
     window.appState = {
       storeStatus: true,
+      selfPickupEnabled: false,
       openTime: "10:00",
       closeTime: "22:00",
       announcementEnabled: false,
@@ -833,6 +845,7 @@
         if (!docSnap.exists()) {
           const defaultData = {
             storeStatus: true,
+            selfPickupEnabled: false,
             openTime: "10:00",
             closeTime: "22:00",
             announcementEnabled: true,
@@ -867,6 +880,7 @@
           if (docSnap.exists()) {
             const data = docSnap.data();
             window.appState.storeStatus = data.storeStatus ?? true;
+            window.appState.selfPickupEnabled = data.selfPickupEnabled ?? false;
             window.appState.openTime = data.openTime || "10:00";
             window.appState.closeTime = data.closeTime || "22:00";
             window.appState.announcementEnabled = data.announcementEnabled ?? false;
@@ -1010,6 +1024,21 @@
       }
 
       document.getElementById('admin-status-toggle').checked = window.appState.storeStatus;
+      const adminPickupToggle = document.getElementById('admin-pickup-toggle');
+      if (adminPickupToggle) adminPickupToggle.checked = !!window.appState.selfPickupEnabled;
+
+      const fulfillmentToggleContainer = document.getElementById('fulfillment-toggle-container');
+      if (fulfillmentToggleContainer) {
+        if (window.appState.selfPickupEnabled) {
+          fulfillmentToggleContainer.classList.remove('hidden');
+        } else {
+          fulfillmentToggleContainer.classList.add('hidden');
+          if (window.appState.fulfillment !== 'Delivery') {
+            setFulfillment('Delivery');
+          }
+        }
+      }
+
       document.getElementById('admin-open-time').value = window.appState.openTime;
       document.getElementById('admin-close-time').value = window.appState.closeTime;
       document.getElementById('admin-delivery-fee').value = window.appState.deliveryFee;
@@ -1058,6 +1087,9 @@
     };
 
     window.setFulfillment = function(type) {
+      if (type === 'Self-Pickup' && !window.appState.selfPickupEnabled) {
+        type = 'Delivery';
+      }
       window.appState.fulfillment = type;
       const btnDel = document.getElementById('btn-delivery');
       const btnPic = document.getElementById('btn-pickup');
@@ -2071,9 +2103,7 @@
       }
     }
 
-    window.toggleStoreStatus = function(val) { syncToFirebase({ storeStatus: val }); };
-
-    window.saveOperatingHours = function() {
+    window.togglePickupOption = function(val) { syncToFirebase({ selfPickupEnabled: val }); };
       const openTime = document.getElementById('admin-open-time').value;
       const closeTime = document.getElementById('admin-close-time').value;
       syncToFirebase({ openTime, closeTime });
