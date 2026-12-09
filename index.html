@@ -182,13 +182,33 @@
           </button>
         </div>
 
-        <!-- Customer Orders Management -->
+<!-- Customer Orders Management -->
         <div class="bg-blush p-4 rounded-2xl shadow-sm mb-4 border border-roseBorder">
           <div class="flex justify-between items-center mb-3">
             <h3 class="font-medium text-xs text-deepRose font-bold uppercase tracking-wider">Customer Orders</h3>
           </div>
           <div id="admin-orders-list" class="space-y-3 max-h-[500px] overflow-y-auto no-scrollbar pr-1">
             <p class="text-[10px] text-mauve italic">Loading orders...</p>
+          </div>
+        </div>
+
+        <!-- Customer Reviews Moderation -->
+        <div class="bg-blush p-4 rounded-2xl shadow-sm mb-4 border border-roseBorder">
+          <div class="flex justify-between items-center mb-2">
+            <div class="flex items-center space-x-2">
+              <h3 class="font-medium text-xs text-deepRose font-bold uppercase tracking-wider">Product Reviews</h3>
+              <span id="admin-pending-reviews-badge" class="hidden bg-amber-100 text-amber-800 border border-amber-200 text-[9px] font-bold px-2 py-0.5 rounded-full">0 Pending</span>
+            </div>
+          </div>
+
+          <div class="flex space-x-1.5 mb-3">
+            <button type="button" onclick="setAdminReviewFilter('all')" id="review-filter-all" class="px-2.5 py-1 rounded-lg text-[10px] font-semibold bg-dustyRose text-white transition-colors">All</button>
+            <button type="button" onclick="setAdminReviewFilter('pending')" id="review-filter-pending" class="px-2.5 py-1 rounded-lg text-[10px] font-medium bg-ivory text-mauve border border-roseBorder hover:text-deepRose transition-colors">Pending</button>
+            <button type="button" onclick="setAdminReviewFilter('approved')" id="review-filter-approved" class="px-2.5 py-1 rounded-lg text-[10px] font-medium bg-ivory text-mauve border border-roseBorder hover:text-deepRose transition-colors">Approved</button>
+          </div>
+
+          <div id="admin-reviews-list" class="space-y-3 max-h-[500px] overflow-y-auto no-scrollbar pr-1">
+            <p class="text-[10px] text-mauve italic">Loading reviews...</p>
           </div>
         </div>
 
@@ -629,7 +649,7 @@
           <i class="fa-solid fa-xmark text-sm"></i>
         </button>
 
-        <div id="detail-gallery" class="flex overflow-x-auto snap-x snap-mandatory no-scrollbar rounded-2xl mb-2 h-64 w-full bg-blush border border-roseBorder">
+        <div id="detail-gallery" class="flex shrink-0 overflow-x-auto snap-x snap-mandatory no-scrollbar rounded-2xl mb-2 h-64 w-full bg-blush border border-roseBorder">
         </div>
 
         <div id="detail-gallery-dots" class="flex justify-center space-x-1.5 mb-3 min-h-[12px]">
@@ -661,6 +681,68 @@
 
         <div id="detail-action-container" class="mt-3 pt-2">
         </div>
+
+<!-- Product Reviews & Rating Section -->
+        <div id="detail-reviews-section" class="mt-4 pt-4 border-t border-roseBorder space-y-3">
+          <div class="flex items-center justify-between">
+            <h4 class="text-[10px] font-bold text-mauve uppercase tracking-wider">Customer Reviews</h4>
+            <div id="detail-reviews-summary" class="flex items-center space-x-1 text-[11px] font-semibold text-deepRose">
+            </div>
+          </div>
+
+          <div id="detail-reviews-list" class="space-y-2 max-h-48 overflow-y-auto no-scrollbar">
+          </div>
+
+          <!-- Cooldown / Pending Approval Notice -->
+          <div id="review-cooldown-notice" class="hidden p-3 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs text-center space-y-1">
+            <p class="font-semibold"><i class="fa-solid fa-circle-check mr-1 text-emerald-600"></i> Thank you! Your review is pending approval.</p>
+            <p class="text-[10px] text-emerald-700">You have already submitted a review for this product recently.</p>
+          </div>
+
+          <!-- Toggle Button for Review Form -->
+          <button type="button" id="btn-toggle-review-form" onclick="toggleReviewForm()" class="w-full py-2.5 bg-petal hover:bg-dustyRose text-deepRose hover:text-white border border-roseBorder rounded-xl text-xs font-semibold transition-all flex items-center justify-center">
+            <i class="fa-regular fa-pen-to-square mr-1.5"></i> Write a Review
+          </button>
+
+          <!-- Lightweight Review Submission Form (Collapsed by Default) -->
+          <form id="product-review-form" onsubmit="submitProductReview(event)" class="hidden bg-blush p-3 rounded-2xl border border-roseBorder space-y-2.5">
+            <p class="text-[11px] font-bold text-deepRose">Write a Review</p>
+
+            <div>
+              <label class="block text-[10px] text-mauve font-medium mb-1">Your Rating *</label>
+              <div id="review-star-picker" class="flex items-center space-x-1.5 text-base">
+                <button type="button" onclick="setReviewRating(1)" data-star="1" class="review-star-btn text-roseBorder hover:scale-110 transition-transform"><i class="fa-solid fa-star"></i></button>
+                <button type="button" onclick="setReviewRating(2)" data-star="2" class="review-star-btn text-roseBorder hover:scale-110 transition-transform"><i class="fa-solid fa-star"></i></button>
+                <button type="button" onclick="setReviewRating(3)" data-star="3" class="review-star-btn text-roseBorder hover:scale-110 transition-transform"><i class="fa-solid fa-star"></i></button>
+                <button type="button" onclick="setReviewRating(4)" data-star="4" class="review-star-btn text-roseBorder hover:scale-110 transition-transform"><i class="fa-solid fa-star"></i></button>
+                <button type="button" onclick="setReviewRating(5)" data-star="5" class="review-star-btn text-roseBorder hover:scale-110 transition-transform"><i class="fa-solid fa-star"></i></button>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-[10px] text-mauve font-medium mb-1">Your Name *</label>
+              <input type="text" id="review-cust-name" required maxlength="60" placeholder="e.g. Sarah L." class="w-full p-2 bg-ivory border border-roseBorder rounded-xl text-xs focus:outline-none focus:border-dustyRose">
+            </div>
+
+            <div>
+              <div class="flex justify-between items-center mb-1">
+                <label class="block text-[10px] text-mauve font-medium">Review Comment *</label>
+                <span id="review-char-count" class="text-[9px] text-mauve">0/300</span>
+              </div>
+              <textarea id="review-comment" required maxlength="300" oninput="updateReviewCharCount(this)" placeholder="Share your thoughts about this product..." class="w-full p-2 bg-ivory border border-roseBorder rounded-xl text-xs h-16 resize-none focus:outline-none focus:border-dustyRose"></textarea>
+            </div>
+
+            <div>
+              <label class="block text-[10px] text-mauve font-medium mb-1">Order ID <span class="text-[9px] opacity-75">(Optional — for Verified Buyer badge)</span></label>
+              <input type="text" id="review-order-id" placeholder="Paste your Order ID if you purchased this" class="w-full p-2 bg-ivory border border-roseBorder rounded-xl text-xs focus:outline-none focus:border-dustyRose">
+            </div>
+
+            <button type="submit" id="btn-submit-review" class="w-full py-2.5 bg-dustyRose hover:bg-deepRose text-white rounded-xl text-xs font-semibold shadow-sm transition-all">
+              Submit Review
+            </button>
+          </form>
+        </div>
+
       </div>
     </div>
 
@@ -673,7 +755,7 @@
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-    import { getFirestore, doc, getDoc, setDoc, onSnapshot, updateDoc, collection, addDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+    import { getFirestore, doc, getDoc, setDoc, onSnapshot, updateDoc, collection, addDoc, deleteDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
     import { getAuth, updatePassword } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
 
     const firebaseConfig = {
@@ -743,7 +825,8 @@
       pickupTime: '',
       activeCategory: 'All',
       selectedPlatform: 'telegram',
-      orders: []
+      orders: [],
+      reviews: []
     };
 
     window.tempUploadedImages = [];
@@ -751,6 +834,7 @@
     window.detailModalQty = 1;
     window.activeDetailItemId = null;
     window.selectedDetailVariant = null;
+    window.selectedReviewRating = 0;
 
     window.parseCartKey = function(key) {
       if (!key) return { itemId: '', variant: '' };
@@ -914,6 +998,18 @@
           renderAdminOrders();
         });
 
+        onSnapshot(collection(db, "reviews"), (snapshot) => {
+          const reviews = [];
+          snapshot.forEach(doc => {
+            reviews.push({ id: doc.id, ...doc.data() });
+          });
+          window.appState.reviews = reviews;
+          if (window.activeDetailItemId) {
+            renderProductReviews(window.activeDetailItemId);
+          }
+          renderAdminReviews();
+        });
+
       } catch (err) {
         console.error("Firebase Initialization Error:", err);
         showToast("Error connecting to Firebase storage", "error");
@@ -1063,6 +1159,7 @@
       renderShopItems();
       renderAdminItems();
       renderAdminOrders();
+      renderAdminReviews();
       updateCartUI();
     }
 
@@ -1380,9 +1477,213 @@
       badgeBox.innerHTML = badgesContent;
 
       renderDetailActionContainer(item);
+      initProductReviewSection(itemId);
 
       window.toggleBodyScroll(true);
       document.getElementById('product-detail-modal').classList.remove('hidden');
+    };
+
+    const REVIEW_COOLDOWN_MS = 24 * 60 * 60 * 1000;
+
+    function escapeReviewHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function formatReviewDate(createdAt) {
+      if (!createdAt) return 'Recent';
+      const dateObj = typeof createdAt.toDate === 'function' ? createdAt.toDate() : new Date(createdAt);
+      if (isNaN(dateObj.getTime())) return 'Recent';
+      return dateObj.toLocaleDateString('en-SG', { day: 'numeric', month: 'short', year: 'numeric' });
+    }
+
+    function renderStarIcons(rating, sizeClass = 'text-[10px]') {
+      let stars = '';
+      for (let i = 1; i <= 5; i++) {
+        stars += `<i class="fa-solid fa-star ${sizeClass} ${i <= rating ? 'text-amber-400' : 'text-roseBorder'}"></i>`;
+      }
+      return stars;
+    }
+
+    window.setReviewRating = function(rating) {
+      window.selectedReviewRating = rating;
+      document.querySelectorAll('#review-star-picker .review-star-btn').forEach(btn => {
+        const starVal = parseInt(btn.getAttribute('data-star'));
+        if (starVal <= rating) {
+          btn.classList.remove('text-roseBorder');
+          btn.classList.add('text-amber-400');
+        } else {
+          btn.classList.remove('text-amber-400');
+          btn.classList.add('text-roseBorder');
+        }
+      });
+    };
+
+    window.updateReviewCharCount = function(textarea) {
+      const counter = document.getElementById('review-char-count');
+      if (counter) counter.innerText = `${textarea.value.length}/300`;
+    };
+
+    function isReviewOnCooldown(productId) {
+      const lastTs = parseInt(localStorage.getItem(`kinqoon_review_cooldown_${productId}`) || '0', 10);
+      return lastTs > 0 && (Date.now() - lastTs) < REVIEW_COOLDOWN_MS;
+    }
+
+    window.toggleReviewForm = function() {
+      const form = document.getElementById('product-review-form');
+      const toggleBtn = document.getElementById('btn-toggle-review-form');
+      if (!form || !toggleBtn) return;
+
+      const isHidden = form.classList.contains('hidden');
+      if (isHidden) {
+        form.classList.remove('hidden');
+        toggleBtn.innerHTML = `<i class="fa-solid fa-xmark mr-1.5"></i> Cancel Review`;
+      } else {
+        form.classList.add('hidden');
+        toggleBtn.innerHTML = `<i class="fa-regular fa-pen-to-square mr-1.5"></i> Write a Review`;
+      }
+    };
+
+    function initProductReviewSection(productId) {
+      window.selectedReviewRating = 0;
+      const form = document.getElementById('product-review-form');
+      const toggleBtn = document.getElementById('btn-toggle-review-form');
+      const cooldownNotice = document.getElementById('review-cooldown-notice');
+
+      if (form) {
+        form.reset();
+        form.classList.add('hidden');
+      }
+      window.setReviewRating(0);
+      const counter = document.getElementById('review-char-count');
+      if (counter) counter.innerText = '0/300';
+
+      if (isReviewOnCooldown(productId)) {
+        if (toggleBtn) toggleBtn.classList.add('hidden');
+        if (cooldownNotice) cooldownNotice.classList.remove('hidden');
+      } else {
+        if (toggleBtn) {
+          toggleBtn.classList.remove('hidden');
+          toggleBtn.innerHTML = `<i class="fa-regular fa-pen-to-square mr-1.5"></i> Write a Review`;
+        }
+        if (cooldownNotice) cooldownNotice.classList.add('hidden');
+      }
+
+      renderProductReviews(productId);
+    }
+
+    function renderProductReviews(productId) {
+      const summaryEl = document.getElementById('detail-reviews-summary');
+      const listEl = document.getElementById('detail-reviews-list');
+      if (!summaryEl || !listEl) return;
+
+      const approvedReviews = (window.appState.reviews || [])
+        .filter(r => r.productId === productId && r.approved === true)
+        .sort((a, b) => {
+          const timeA = a.createdAt && typeof a.createdAt.toMillis === 'function' ? a.createdAt.toMillis() : new Date(a.createdAt || 0).getTime();
+          const timeB = b.createdAt && typeof b.createdAt.toMillis === 'function' ? b.createdAt.toMillis() : new Date(b.createdAt || 0).getTime();
+          return timeB - timeA;
+        });
+
+      const totalCount = approvedReviews.length;
+      if (totalCount === 0) {
+        summaryEl.innerHTML = `<span class="text-[10px] text-mauve font-normal">No reviews yet</span>`;
+        listEl.innerHTML = `<p class="text-[11px] text-mauve italic bg-blush/60 p-3 rounded-xl border border-roseBorder text-center">Be the first to review this product!</p>`;
+        return;
+      }
+
+      const avgRating = (approvedReviews.reduce((sum, r) => sum + (Number(r.rating) || 0), 0) / totalCount).toFixed(1);
+      summaryEl.innerHTML = `
+        <i class="fa-solid fa-star text-amber-400"></i>
+        <span>${avgRating}</span>
+        <span class="text-mauve font-normal">(${totalCount} ${totalCount === 1 ? 'review' : 'reviews'})</span>
+      `;
+
+      listEl.innerHTML = approvedReviews.map(r => `
+        <div class="bg-blush p-3 rounded-xl border border-roseBorder space-y-1">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center flex-wrap gap-1.5">
+              <span class="text-xs font-semibold text-deepRose">${escapeReviewHtml(r.customerName)}</span>
+              ${r.verifiedBuyer ? `<span class="bg-emerald-100 text-emerald-800 text-[9px] font-bold px-1.5 py-0.5 rounded-full border border-emerald-200"><i class="fa-solid fa-circle-check mr-0.5 text-emerald-600"></i>Verified Buyer</span>` : ''}
+            </div>
+            <span class="text-[9px] text-mauve flex-shrink-0">${formatReviewDate(r.createdAt)}</span>
+          </div>
+          <div class="flex items-center space-x-0.5">${renderStarIcons(Number(r.rating) || 5)}</div>
+          <p class="text-[11px] text-cocoa leading-relaxed whitespace-pre-line">${escapeReviewHtml(r.comment)}</p>
+        </div>
+      `).join('');
+    }
+
+    window.submitProductReview = async function(event) {
+      event.preventDefault();
+      const productId = window.activeDetailItemId;
+      if (!productId) return;
+
+      if (isReviewOnCooldown(productId)) {
+        showToast("You have already submitted a review for this product recently.", "warning");
+        return;
+      }
+
+      const customerName = (document.getElementById('review-cust-name')?.value || '').trim();
+      const rating = Number(window.selectedReviewRating) || 0;
+      const comment = (document.getElementById('review-comment')?.value || '').trim();
+      const orderIdInput = (document.getElementById('review-order-id')?.value || '').trim();
+
+      if (rating < 1 || rating > 5) {
+        showToast("Please select a star rating (1 to 5).", "warning");
+        return;
+      }
+      if (!customerName || !comment) {
+        showToast("Please enter your name and review comment.", "warning");
+        return;
+      }
+
+      const submitBtn = document.getElementById('btn-submit-review');
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.innerText = "Submitting...";
+      }
+
+      try {
+        let verifiedBuyer = false;
+        if (orderIdInput) {
+          const matchedInState = (window.appState.orders || []).some(o => o.id === orderIdInput);
+          if (matchedInState) {
+            verifiedBuyer = true;
+          } else {
+            const orderSnap = await getDoc(doc(db, "orders", orderIdInput));
+            if (orderSnap.exists()) {
+              verifiedBuyer = true;
+            }
+          }
+        }
+
+        await addDoc(collection(db, "reviews"), {
+          productId: productId,
+          customerName: customerName,
+          rating: rating,
+          comment: comment,
+          verifiedBuyer: verifiedBuyer,
+          approved: false,
+          createdAt: serverTimestamp()
+        });
+
+        localStorage.setItem(`kinqoon_review_cooldown_${productId}`, String(Date.now()));
+        initProductReviewSection(productId);
+        showToast("Thank you! Your review is pending approval.", "success");
+      } catch (err) {
+        console.error("Error submitting review:", err);
+        showToast("Failed to submit review. Please try again.", "error");
+      } finally {
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.innerText = "Submit Review";
+        }
+      }
     };
 
     window.renderVariantPills = function(item) {
@@ -2032,6 +2333,131 @@
         showToast("Failed to delete order.", "error");
       }
     };
+
+window.adminReviewFilter = 'all';
+
+    window.setAdminReviewFilter = function(filter) {
+      window.adminReviewFilter = filter;
+      ['all', 'pending', 'approved'].forEach(key => {
+        const btn = document.getElementById(`review-filter-${key}`);
+        if (!btn) return;
+        if (key === filter) {
+          btn.className = "px-2.5 py-1 rounded-lg text-[10px] font-semibold bg-dustyRose text-white transition-colors";
+        } else {
+          btn.className = "px-2.5 py-1 rounded-lg text-[10px] font-medium bg-ivory text-mauve border border-roseBorder hover:text-deepRose transition-colors";
+        }
+      });
+      renderAdminReviews();
+    };
+
+    function renderAdminReviews() {
+      const container = document.getElementById('admin-reviews-list');
+      const pendingBadge = document.getElementById('admin-pending-reviews-badge');
+      if (!container) return;
+
+      const allReviews = [...(window.appState.reviews || [])];
+      const pendingCount = allReviews.filter(r => !r.approved).length;
+
+      if (pendingBadge) {
+        if (pendingCount > 0) {
+          pendingBadge.innerText = `${pendingCount} Pending`;
+          pendingBadge.classList.remove('hidden');
+        } else {
+          pendingBadge.classList.add('hidden');
+        }
+      }
+
+      let filtered = allReviews;
+      if (window.adminReviewFilter === 'pending') {
+        filtered = allReviews.filter(r => !r.approved);
+      } else if (window.adminReviewFilter === 'approved') {
+        filtered = allReviews.filter(r => !!r.approved);
+      }
+
+      // Sort pending reviews first, then newest first within each group
+      filtered.sort((a, b) => {
+        const aApproved = a.approved ? 1 : 0;
+        const bApproved = b.approved ? 1 : 0;
+        if (aApproved !== bApproved) return aApproved - bApproved;
+
+        const timeA = a.createdAt && typeof a.createdAt.toMillis === 'function' ? a.createdAt.toMillis() : new Date(a.createdAt || 0).getTime();
+        const timeB = b.createdAt && typeof b.createdAt.toMillis === 'function' ? b.createdAt.toMillis() : new Date(b.createdAt || 0).getTime();
+        return timeB - timeA;
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<p class="text-[10px] text-mauve italic">No reviews found in this filter.</p>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(r => {
+        const isApproved = !!r.approved;
+        const productObj = (window.appState.inventory || []).find(i => i.id === r.productId);
+        const productLabel = productObj ? productObj.name : `Product (${r.productId || 'Unknown'})`;
+        const statusBadge = isApproved
+          ? `<span class="text-[9px] font-bold px-2 py-0.5 rounded-full border text-green-600 bg-green-50 border-green-200">Approved</span>`
+          : `<span class="text-[9px] font-bold px-2 py-0.5 rounded-full border text-amber-600 bg-amber-50 border-amber-200">Pending</span>`;
+
+        return `
+          <div class="border border-roseBorder rounded-xl p-3 bg-ivory shadow-sm space-y-2">
+            <div class="flex justify-between items-start gap-2">
+              <div>
+                <p class="text-[10px] font-bold text-rosegold uppercase tracking-wider line-clamp-1">${escapeReviewHtml(productLabel)}</p>
+                <div class="flex items-center flex-wrap gap-1.5 mt-0.5">
+                  <h4 class="font-bold text-xs text-deepRose">${escapeReviewHtml(r.customerName)}</h4>
+                  ${r.verifiedBuyer ? `<span class="bg-emerald-100 text-emerald-800 text-[9px] font-bold px-1.5 py-0.5 rounded-full border border-emerald-200"><i class="fa-solid fa-circle-check mr-0.5 text-emerald-600"></i>Verified Buyer</span>` : ''}
+                </div>
+              </div>
+              <div class="flex flex-col items-end flex-shrink-0 gap-1">
+                ${statusBadge}
+                <span class="text-[9px] text-mauve">${formatReviewDate(r.createdAt)}</span>
+              </div>
+            </div>
+
+            <div class="flex items-center space-x-0.5">${renderStarIcons(Number(r.rating) || 5)}</div>
+
+            <p class="text-[11px] text-cocoa bg-blush p-2 rounded-lg border border-roseBorder leading-relaxed whitespace-pre-line">${escapeReviewHtml(r.comment)}</p>
+
+            <div class="flex space-x-2 pt-1.5 border-t border-roseBorder">
+              ${!isApproved ? `
+                <button onclick="approveReview('${r.id}')" class="flex-1 bg-dustyRose text-white py-2 rounded-lg text-[10px] font-medium shadow-sm hover:bg-deepRose transition-all flex items-center justify-center">
+                  <i class="fa-solid fa-check mr-1 text-petal"></i> Approve Review
+                </button>
+              ` : `
+                <button disabled class="flex-1 bg-petal/60 text-mauve py-2 rounded-lg text-[10px] font-medium cursor-not-allowed border border-roseBorder">
+                  <i class="fa-solid fa-circle-check mr-1 text-green-600"></i> Approved & Visible
+                </button>
+              `}
+              <button onclick="deleteReview('${r.id}')" class="px-3 bg-red-50 text-red-600 hover:bg-red-100 py-2 rounded-lg text-[11px] font-medium transition-all" title="Delete Review">
+                <i class="fa-solid fa-trash"></i>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    window.approveReview = async function(reviewId) {
+      try {
+        await updateDoc(doc(db, "reviews", reviewId), { approved: true });
+        showToast("Review approved and published!", "success");
+      } catch (err) {
+        console.error("Error approving review:", err);
+        showToast("Failed to approve review.", "error");
+      }
+    };
+
+    window.deleteReview = async function(reviewId) {
+      if (!confirm("Are you sure you want to permanently delete this review?")) return;
+      try {
+        await deleteDoc(doc(db, "reviews", reviewId));
+        showToast("Review deleted successfully.", "success");
+      } catch (err) {
+        console.error("Error deleting review:", err);
+        showToast("Failed to delete review.", "error");
+      }
+    };
+
 
     window.openAdminLogin = function() {
       window.toggleBodyScroll(true);
