@@ -2103,7 +2103,11 @@
       }
     }
 
+    window.toggleStoreStatus = function(val) { syncToFirebase({ storeStatus: val }); };
+
     window.togglePickupOption = function(val) { syncToFirebase({ selfPickupEnabled: val }); };
+
+    window.saveOperatingHours = function() {
       const openTime = document.getElementById('admin-open-time').value;
       const closeTime = document.getElementById('admin-close-time').value;
       syncToFirebase({ openTime, closeTime });
