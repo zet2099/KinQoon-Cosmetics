@@ -197,13 +197,13 @@
           <div class="flex justify-between items-center mb-2">
             <div class="flex items-center space-x-2">
               <h3 class="font-medium text-xs text-deepRose font-bold uppercase tracking-wider">Product Reviews</h3>
-              <span id="admin-pending-reviews-badge" class="hidden bg-amber-100 text-amber-800 border border-amber-200 text-[9px] font-bold px-2 py-0.5 rounded-full">0 Pending</span>
+              <span id="admin-pending-reviews-badge" class="hidden bg-amber-100 text-amber-800 border border-amber-200 text-[9px] font-bold px-2 py-0.5 rounded-full">0 New</span>
             </div>
           </div>
 
           <div class="flex space-x-1.5 mb-3">
             <button type="button" onclick="setAdminReviewFilter('all')" id="review-filter-all" class="px-2.5 py-1 rounded-lg text-[10px] font-semibold bg-dustyRose text-white transition-colors">All</button>
-            <button type="button" onclick="setAdminReviewFilter('pending')" id="review-filter-pending" class="px-2.5 py-1 rounded-lg text-[10px] font-medium bg-ivory text-mauve border border-roseBorder hover:text-deepRose transition-colors">Pending</button>
+            <button type="button" onclick="setAdminReviewFilter('pending')" id="review-filter-pending" class="px-2.5 py-1 rounded-lg text-[10px] font-medium bg-ivory text-mauve border border-roseBorder hover:text-deepRose transition-colors">New</button>
             <button type="button" onclick="setAdminReviewFilter('approved')" id="review-filter-approved" class="px-2.5 py-1 rounded-lg text-[10px] font-medium bg-ivory text-mauve border border-roseBorder hover:text-deepRose transition-colors">Approved</button>
           </div>
 
@@ -693,9 +693,9 @@
           <div id="detail-reviews-list" class="space-y-2 max-h-48 overflow-y-auto no-scrollbar">
           </div>
 
-          <!-- Cooldown / Pending Approval Notice -->
+          <!-- Cooldown / Posted Confirmation Notice -->
           <div id="review-cooldown-notice" class="hidden p-3 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs text-center space-y-1">
-            <p class="font-semibold"><i class="fa-solid fa-circle-check mr-1 text-emerald-600"></i> Thank you! Your review is pending approval.</p>
+            <p class="font-semibold"><i class="fa-solid fa-circle-check mr-1 text-emerald-600"></i> Thank you! Your review has been posted.</p>
             <p class="text-[10px] text-emerald-700">You have already submitted a review for this product recently.</p>
           </div>
 
@@ -1582,7 +1582,7 @@
       if (!summaryEl || !listEl) return;
 
       const approvedReviews = (window.appState.reviews || [])
-        .filter(r => r.productId === productId && r.approved === true)
+        .filter(r => r.productId === productId)
         .sort((a, b) => {
           const timeA = a.createdAt && typeof a.createdAt.toMillis === 'function' ? a.createdAt.toMillis() : new Date(a.createdAt || 0).getTime();
           const timeB = b.createdAt && typeof b.createdAt.toMillis === 'function' ? b.createdAt.toMillis() : new Date(b.createdAt || 0).getTime();
@@ -1674,7 +1674,7 @@
 
         localStorage.setItem(`kinqoon_review_cooldown_${productId}`, String(Date.now()));
         initProductReviewSection(productId);
-        showToast("Thank you! Your review is pending approval.", "success");
+        showToast("Thank you! Your review has been posted.", "success");
       } catch (err) {
         console.error("Error submitting review:", err);
         showToast("Failed to submit review. Please try again.", "error");
@@ -2360,7 +2360,7 @@ window.adminReviewFilter = 'all';
 
       if (pendingBadge) {
         if (pendingCount > 0) {
-          pendingBadge.innerText = `${pendingCount} Pending`;
+          pendingBadge.innerText = `${pendingCount} New`;
           pendingBadge.classList.remove('hidden');
         } else {
           pendingBadge.classList.add('hidden');
@@ -2396,7 +2396,7 @@ window.adminReviewFilter = 'all';
         const productLabel = productObj ? productObj.name : `Product (${r.productId || 'Unknown'})`;
         const statusBadge = isApproved
           ? `<span class="text-[9px] font-bold px-2 py-0.5 rounded-full border text-green-600 bg-green-50 border-green-200">Approved</span>`
-          : `<span class="text-[9px] font-bold px-2 py-0.5 rounded-full border text-amber-600 bg-amber-50 border-amber-200">Pending</span>`;
+          : `<span class="text-[9px] font-bold px-2 py-0.5 rounded-full border text-amber-600 bg-amber-50 border-amber-200">New</span>`;
 
         return `
           <div class="border border-roseBorder rounded-xl p-3 bg-ivory shadow-sm space-y-2">
