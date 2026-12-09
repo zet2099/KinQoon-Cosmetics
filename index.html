@@ -123,7 +123,25 @@
           <button onclick="navTo('about')" class="w-full py-3.5 bg-blush text-deepRose border border-roseBorder rounded-2xl font-medium hover:bg-petal transition-all">
             About KinQoon
           </button>
+          <button onclick="navTo('reviews')" class="w-full py-3.5 bg-blush text-deepRose border border-roseBorder rounded-2xl font-medium hover:bg-petal transition-all flex items-center justify-center">
+            <i class="fa-solid fa-star mr-2 text-rosegold"></i> Store &amp; Service Reviews
+          </button>
         </div>
+        <!-- Featured Store Reviews Preview on Home -->
+        <div id="home-featured-reviews-wrapper" class="hidden w-full mt-6 text-left">
+          <div class="flex items-center justify-between border-b border-roseBorder pb-2 mb-3">
+            <h3 class="font-serif text-base font-bold text-deepRose">Customer Love</h3>
+            <button type="button" onclick="navTo('reviews')" class="text-[11px] font-semibold text-rosegold hover:text-deepRose transition-colors">
+              View All <i class="fa-solid fa-arrow-right ml-0.5 text-[10px]"></i>
+            </button>
+          </div>
+          <div id="home-featured-reviews-list" class="space-y-2.5">
+          </div>
+        </div>
+
+<!-- Store & Service Reviews Section -->
+        
+
       </section>
 
       <section id="view-about" class="view-section hidden px-6 py-6">
@@ -140,6 +158,75 @@
         <h3 class="font-serif text-lg font-bold text-deepRose mb-3 border-b border-roseBorder pb-2">Frequently Asked Questions</h3>
         <div id="about-faqs-container" class="space-y-3 text-xs text-mauve mb-8">
         </div>
+
+        <div class="flex space-x-3">
+          <button onclick="navTo('home')" class="flex-1 py-3 border-2 border-roseBorder bg-blush text-deepRose rounded-xl font-medium hover:bg-petal transition-all text-xs">Back to Home</button>
+          <button onclick="navTo('shop')" class="flex-1 py-3 bg-dustyRose hover:bg-deepRose text-white rounded-xl font-medium shadow-md transition-all text-xs">Shop Now</button>
+        </div>
+      </section>
+
+      <section id="view-reviews" class="view-section hidden px-6 py-6">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="font-serif text-2xl font-bold text-deepRose">Store Reviews</h2>
+          <div id="home-store-reviews-summary" class="flex items-center space-x-1 text-xs font-semibold text-deepRose">
+          </div>
+        </div>
+        <p class="text-xs text-mauve mb-5 leading-relaxed">
+          What our customers say about shopping with KinQoon Cosmetics, our delivery, and service.
+        </p>
+
+        <h3 class="font-serif text-lg font-bold text-deepRose mb-3 border-b border-roseBorder pb-2">Highlighted Reviews</h3>
+        <div id="home-store-reviews-list" class="space-y-3 mb-5">
+        </div>
+
+        <!-- Cooldown / Submitted Confirmation Notice -->
+        <div id="store-review-cooldown-notice" class="hidden mb-5 p-3 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs text-center space-y-1">
+          <p class="font-semibold"><i class="fa-solid fa-circle-check mr-1 text-emerald-600"></i> Thank you! Your store review has been submitted.</p>
+          <p class="text-[10px] text-emerald-700">It will appear here once approved by our team.</p>
+        </div>
+
+        <!-- Toggle Button for Store Review Form -->
+        <button type="button" id="btn-toggle-store-review-form" onclick="toggleStoreReviewForm()" class="w-full py-3 mb-5 bg-blush hover:bg-petal text-deepRose border border-roseBorder rounded-2xl text-xs font-semibold transition-all flex items-center justify-center">
+          <i class="fa-regular fa-pen-to-square mr-1.5 text-rosegold"></i> Leave a Store Review
+        </button>
+
+        <!-- Lightweight Store Review Submission Form (Collapsed by Default) -->
+        <form id="store-review-form" onsubmit="submitStoreReview(event)" class="hidden mb-6 bg-blush p-4 rounded-2xl border border-roseBorder space-y-2.5">
+          <p class="text-xs font-bold text-deepRose">Rate Our Store &amp; Service</p>
+
+          <div>
+            <label class="block text-[10px] text-mauve font-medium mb-1">Your Rating *</label>
+            <div id="store-review-star-picker" class="flex items-center space-x-1.5 text-base">
+              <button type="button" onclick="setStoreReviewRating(1)" data-star="1" class="store-review-star-btn text-roseBorder hover:scale-110 transition-transform"><i class="fa-solid fa-star"></i></button>
+              <button type="button" onclick="setStoreReviewRating(2)" data-star="2" class="store-review-star-btn text-roseBorder hover:scale-110 transition-transform"><i class="fa-solid fa-star"></i></button>
+              <button type="button" onclick="setStoreReviewRating(3)" data-star="3" class="store-review-star-btn text-roseBorder hover:scale-110 transition-transform"><i class="fa-solid fa-star"></i></button>
+              <button type="button" onclick="setStoreReviewRating(4)" data-star="4" class="store-review-star-btn text-roseBorder hover:scale-110 transition-transform"><i class="fa-solid fa-star"></i></button>
+              <button type="button" onclick="setStoreReviewRating(5)" data-star="5" class="store-review-star-btn text-roseBorder hover:scale-110 transition-transform"><i class="fa-solid fa-star"></i></button>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-[10px] text-mauve font-medium mb-1">Your Name *</label>
+            <input type="text" id="store-review-cust-name" required maxlength="60" placeholder="e.g. Sarah L." class="w-full p-2 bg-ivory border border-roseBorder rounded-xl text-xs focus:outline-none focus:border-dustyRose">
+          </div>
+
+          <div>
+            <div class="flex justify-between items-center mb-1">
+              <label class="block text-[10px] text-mauve font-medium">Review Comment *</label>
+              <span id="store-review-char-count" class="text-[9px] text-mauve">0/300</span>
+            </div>
+            <textarea id="store-review-comment" required maxlength="300" oninput="updateStoreReviewCharCount(this)" placeholder="Share your experience with our store, delivery, or service..." class="w-full p-2 bg-ivory border border-roseBorder rounded-xl text-xs h-16 resize-none focus:outline-none focus:border-dustyRose"></textarea>
+          </div>
+
+          <div>
+            <label class="block text-[10px] text-mauve font-medium mb-1">Order ID <span class="text-[9px] opacity-75">(Optional — for Verified Buyer badge)</span></label>
+            <input type="text" id="store-review-order-id" placeholder="Paste your Order ID if you ordered from us" class="w-full p-2 bg-ivory border border-roseBorder rounded-xl text-xs focus:outline-none focus:border-dustyRose">
+          </div>
+
+          <button type="submit" id="btn-submit-store-review" class="w-full py-2.5 bg-dustyRose hover:bg-deepRose text-white rounded-xl text-xs font-semibold shadow-sm transition-all">
+            Submit Store Review
+          </button>
+        </form>
 
         <div class="flex space-x-3">
           <button onclick="navTo('home')" class="flex-1 py-3 border-2 border-roseBorder bg-blush text-deepRose rounded-xl font-medium hover:bg-petal transition-all text-xs">Back to Home</button>
@@ -835,6 +922,7 @@
     window.activeDetailItemId = null;
     window.selectedDetailVariant = null;
     window.selectedReviewRating = 0;
+    window.selectedStoreReviewRating = 0;
 
     window.parseCartKey = function(key) {
       if (!key) return { itemId: '', variant: '' };
@@ -1008,6 +1096,7 @@
             renderProductReviews(window.activeDetailItemId);
           }
           renderAdminReviews();
+          renderStoreReviews();
         });
 
       } catch (err) {
@@ -1582,7 +1671,7 @@
       if (!summaryEl || !listEl) return;
 
       const approvedReviews = (window.appState.reviews || [])
-        .filter(r => r.productId === productId)
+        .filter(r => r.productId === productId && !!r.approved)
         .sort((a, b) => {
           const timeA = a.createdAt && typeof a.createdAt.toMillis === 'function' ? a.createdAt.toMillis() : new Date(a.createdAt || 0).getTime();
           const timeB = b.createdAt && typeof b.createdAt.toMillis === 'function' ? b.createdAt.toMillis() : new Date(b.createdAt || 0).getTime();
@@ -1682,6 +1771,227 @@
         if (submitBtn) {
           submitBtn.disabled = false;
           submitBtn.innerText = "Submit Review";
+        }
+      }
+    };
+    
+    window.setStoreReviewRating = function(rating) {
+      window.selectedStoreReviewRating = rating;
+      document.querySelectorAll('#store-review-star-picker .store-review-star-btn').forEach(btn => {
+        const starVal = parseInt(btn.getAttribute('data-star'));
+        if (starVal <= rating) {
+          btn.classList.remove('text-roseBorder');
+          btn.classList.add('text-amber-400');
+        } else {
+          btn.classList.remove('text-amber-400');
+          btn.classList.add('text-roseBorder');
+        }
+      });
+    };
+
+    window.updateStoreReviewCharCount = function(textarea) {
+      const counter = document.getElementById('store-review-char-count');
+      if (counter) counter.innerText = `${textarea.value.length}/300`;
+    };
+
+    window.toggleStoreReviewForm = function() {
+      const form = document.getElementById('store-review-form');
+      const toggleBtn = document.getElementById('btn-toggle-store-review-form');
+      if (!form || !toggleBtn) return;
+
+      const isHidden = form.classList.contains('hidden');
+      if (isHidden) {
+        form.classList.remove('hidden');
+        toggleBtn.innerHTML = `<i class="fa-solid fa-xmark mr-1.5"></i> Cancel Review`;
+      } else {
+        form.classList.add('hidden');
+        toggleBtn.innerHTML = `<i class="fa-regular fa-pen-to-square mr-1.5 text-rosegold"></i> Leave a Store Review`;
+      }
+    };
+
+    window.initStoreReviewSection = function() {
+      window.selectedStoreReviewRating = 0;
+      const form = document.getElementById('store-review-form');
+      const toggleBtn = document.getElementById('btn-toggle-store-review-form');
+      const cooldownNotice = document.getElementById('store-review-cooldown-notice');
+
+      if (form) {
+        form.reset();
+        form.classList.add('hidden');
+      }
+      window.setStoreReviewRating(0);
+      const counter = document.getElementById('store-review-char-count');
+      if (counter) counter.innerText = '0/300';
+
+      if (isReviewOnCooldown('store_overall')) {
+        if (toggleBtn) toggleBtn.classList.add('hidden');
+        if (cooldownNotice) cooldownNotice.classList.remove('hidden');
+      } else {
+        if (toggleBtn) {
+          toggleBtn.classList.remove('hidden');
+          toggleBtn.innerHTML = `<i class="fa-regular fa-pen-to-square mr-1.5 text-rosegold"></i> Leave a Store Review`;
+        }
+        if (cooldownNotice) cooldownNotice.classList.add('hidden');
+      }
+
+      renderStoreReviews();
+    };
+
+    function renderStoreReviews() {
+      const summaryEl = document.getElementById('home-store-reviews-summary');
+      const listEl = document.getElementById('home-store-reviews-list');
+      if (!summaryEl || !listEl) return;
+
+      const approvedStoreReviews = (window.appState.reviews || [])
+        .filter(r => r.productId === 'store_overall' && !!r.approved);
+
+      const totalCount = approvedStoreReviews.length;
+      const homeFeaturedWrapper = document.getElementById('home-featured-reviews-wrapper');
+      const homeFeaturedList = document.getElementById('home-featured-reviews-list');
+      if (homeFeaturedWrapper && homeFeaturedList) {
+        const homeFeatured = approvedStoreReviews
+          .filter(r => !!r.featuredOnHome)
+          .sort((a, b) => {
+            const timeA = a.createdAt && typeof a.createdAt.toMillis === 'function' ? a.createdAt.toMillis() : new Date(a.createdAt || 0).getTime();
+            const timeB = b.createdAt && typeof b.createdAt.toMillis === 'function' ? b.createdAt.toMillis() : new Date(b.createdAt || 0).getTime();
+            return timeB - timeA;
+          })
+          .slice(0, 3);
+
+        if (homeFeatured.length > 0) {
+          homeFeaturedWrapper.classList.remove('hidden');
+          homeFeaturedList.innerHTML = homeFeatured.map(r => `
+            <div class="bg-blush p-3 rounded-2xl border border-roseBorder space-y-1">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center flex-wrap gap-1.5">
+                  <span class="text-xs font-semibold text-deepRose">${escapeReviewHtml(r.customerName)}</span>
+                  ${r.verifiedBuyer ? `<span class="bg-emerald-100 text-emerald-800 text-[9px] font-bold px-1.5 py-0.5 rounded-full border border-emerald-200"><i class="fa-solid fa-circle-check mr-0.5 text-emerald-600"></i>Verified Buyer</span>` : ''}
+                </div>
+                <div class="flex items-center space-x-0.5 flex-shrink-0">${renderStarIcons(Number(r.rating) || 5)}</div>
+              </div>
+              <p class="text-[11px] text-mauve leading-relaxed line-clamp-2">${escapeReviewHtml(r.comment)}</p>
+            </div>
+          `).join('');
+        } else {
+          homeFeaturedWrapper.classList.add('hidden');
+          homeFeaturedList.innerHTML = '';
+        }
+      }
+      if (totalCount === 0) {
+        summaryEl.innerHTML = `<span class="text-[10px] text-mauve font-normal">No reviews yet</span>`;
+        listEl.innerHTML = `
+          <div class="bg-blush p-4 rounded-2xl border border-roseBorder text-center">
+            <p class="text-xs text-mauve italic">Love shopping with KinQoon? Be the first to leave a store review!</p>
+          </div>
+        `;
+        return;
+      }
+
+      const avgRating = (approvedStoreReviews.reduce((sum, r) => sum + (Number(r.rating) || 0), 0) / totalCount).toFixed(1);
+      summaryEl.innerHTML = `
+        <i class="fa-solid fa-star text-amber-400"></i>
+        <span>${avgRating}</span>
+        <span class="text-mauve font-normal">(${totalCount} ${totalCount === 1 ? 'review' : 'reviews'})</span>
+      `;
+
+      // Featured reviews first; fill up to 4 cards randomly if fewer than 3 are featured
+      const featured = approvedStoreReviews
+        .filter(r => !!r.featuredOnHome)
+        .sort((a, b) => {
+          const timeA = a.createdAt && typeof a.createdAt.toMillis === 'function' ? a.createdAt.toMillis() : new Date(a.createdAt || 0).getTime();
+          const timeB = b.createdAt && typeof b.createdAt.toMillis === 'function' ? b.createdAt.toMillis() : new Date(b.createdAt || 0).getTime();
+          return timeB - timeA;
+        });
+
+      let highlighted = featured.slice(0, 4);
+      if (highlighted.length < 3) {
+        const others = approvedStoreReviews.filter(r => !r.featuredOnHome);
+        for (let i = others.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [others[i], others[j]] = [others[j], others[i]];
+        }
+        highlighted = highlighted.concat(others.slice(0, 4 - highlighted.length));
+      }
+
+      listEl.innerHTML = highlighted.map(r => `
+        <div class="bg-blush p-3.5 rounded-2xl border border-roseBorder space-y-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center flex-wrap gap-1.5">
+              <span class="text-xs font-semibold text-deepRose">${escapeReviewHtml(r.customerName)}</span>
+              ${r.verifiedBuyer ? `<span class="bg-emerald-100 text-emerald-800 text-[9px] font-bold px-1.5 py-0.5 rounded-full border border-emerald-200"><i class="fa-solid fa-circle-check mr-0.5 text-emerald-600"></i>Verified Buyer</span>` : ''}
+            </div>
+            <span class="text-[9px] text-mauve flex-shrink-0">${formatReviewDate(r.createdAt)}</span>
+          </div>
+          <div class="flex items-center space-x-0.5">${renderStarIcons(Number(r.rating) || 5)}</div>
+          <p class="text-xs text-mauve leading-relaxed whitespace-pre-line">${escapeReviewHtml(r.comment)}</p>
+        </div>
+      `).join('');
+    }
+
+    window.submitStoreReview = async function(event) {
+      event.preventDefault();
+
+      if (isReviewOnCooldown('store_overall')) {
+        showToast("You have already submitted a store review recently.", "warning");
+        return;
+      }
+
+      const customerName = (document.getElementById('store-review-cust-name')?.value || '').trim();
+      const rating = Number(window.selectedStoreReviewRating) || 0;
+      const comment = (document.getElementById('store-review-comment')?.value || '').trim();
+      const orderIdInput = (document.getElementById('store-review-order-id')?.value || '').trim();
+
+      if (rating < 1 || rating > 5) {
+        showToast("Please select a star rating (1 to 5).", "warning");
+        return;
+      }
+      if (!customerName || !comment) {
+        showToast("Please enter your name and review comment.", "warning");
+        return;
+      }
+
+      const submitBtn = document.getElementById('btn-submit-store-review');
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.innerText = "Submitting...";
+      }
+
+      try {
+        let verifiedBuyer = false;
+        if (orderIdInput) {
+          const matchedInState = (window.appState.orders || []).some(o => o.id === orderIdInput);
+          if (matchedInState) {
+            verifiedBuyer = true;
+          } else {
+            const orderSnap = await getDoc(doc(db, "orders", orderIdInput));
+            if (orderSnap.exists()) {
+              verifiedBuyer = true;
+            }
+          }
+        }
+
+        await addDoc(collection(db, "reviews"), {
+          productId: "store_overall",
+          reviewType: "store",
+          customerName: customerName,
+          rating: rating,
+          comment: comment,
+          verifiedBuyer: verifiedBuyer,
+          approved: false,
+          featuredOnHome: false,
+          createdAt: serverTimestamp()
+        });
+
+        localStorage.setItem('kinqoon_review_cooldown_store_overall', String(Date.now()));
+        initStoreReviewSection();
+        showToast("Thank you! Your store review has been submitted.", "success");
+      } catch (err) {
+        console.error("Error submitting store review:", err);
+        showToast("Failed to submit store review. Please try again.", "error");
+      } finally {
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.innerText = "Submit Store Review";
         }
       }
     };
@@ -2392,8 +2702,13 @@ window.adminReviewFilter = 'all';
 
       container.innerHTML = filtered.map(r => {
         const isApproved = !!r.approved;
-        const productObj = (window.appState.inventory || []).find(i => i.id === r.productId);
-        const productLabel = productObj ? productObj.name : `Product (${r.productId || 'Unknown'})`;
+        const isStoreReview = r.productId === 'store_overall' || r.reviewType === 'store';
+        const isFeatured = isStoreReview && !!r.featuredOnHome;
+        const productObj = !isStoreReview ? (window.appState.inventory || []).find(i => i.id === r.productId) : null;
+        const targetBadgeHtml = isStoreReview
+          ? `<span class="inline-flex items-center gap-1 bg-dustyRose/15 text-deepRose border border-dustyRose/30 text-[9px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider"><i class="fa-solid fa-store text-rosegold"></i> Store / Service Review</span>`
+          : `<p class="text-[10px] font-bold text-rosegold uppercase tracking-wider line-clamp-1">${escapeReviewHtml(productObj ? productObj.name : `Product (${r.productId || 'Unknown'})`)}</p>`;
+
         const statusBadge = isApproved
           ? `<span class="text-[9px] font-bold px-2 py-0.5 rounded-full border text-green-600 bg-green-50 border-green-200">Approved</span>`
           : `<span class="text-[9px] font-bold px-2 py-0.5 rounded-full border text-amber-600 bg-amber-50 border-amber-200">New</span>`;
@@ -2402,10 +2717,11 @@ window.adminReviewFilter = 'all';
           <div class="border border-roseBorder rounded-xl p-3 bg-ivory shadow-sm space-y-2">
             <div class="flex justify-between items-start gap-2">
               <div>
-                <p class="text-[10px] font-bold text-rosegold uppercase tracking-wider line-clamp-1">${escapeReviewHtml(productLabel)}</p>
-                <div class="flex items-center flex-wrap gap-1.5 mt-0.5">
+                ${targetBadgeHtml}
+                <div class="flex items-center flex-wrap gap-1.5 mt-1">
                   <h4 class="font-bold text-xs text-deepRose">${escapeReviewHtml(r.customerName)}</h4>
                   ${r.verifiedBuyer ? `<span class="bg-emerald-100 text-emerald-800 text-[9px] font-bold px-1.5 py-0.5 rounded-full border border-emerald-200"><i class="fa-solid fa-circle-check mr-0.5 text-emerald-600"></i>Verified Buyer</span>` : ''}
+                  ${isFeatured ? `<span class="bg-rosegold text-white text-[9px] font-bold px-1.5 py-0.5 rounded-full"><i class="fa-solid fa-thumbtack mr-0.5"></i>Featured</span>` : ''}
                 </div>
               </div>
               <div class="flex flex-col items-end flex-shrink-0 gap-1">
@@ -2417,6 +2733,13 @@ window.adminReviewFilter = 'all';
             <div class="flex items-center space-x-0.5">${renderStarIcons(Number(r.rating) || 5)}</div>
 
             <p class="text-[11px] text-cocoa bg-blush p-2 rounded-lg border border-roseBorder leading-relaxed whitespace-pre-line">${escapeReviewHtml(r.comment)}</p>
+
+            ${(isApproved && isStoreReview) ? `
+              <label class="flex items-center justify-between bg-blush px-2.5 py-1.5 rounded-lg border border-roseBorder cursor-pointer">
+                <span class="text-[10px] font-semibold text-deepRose"><i class="fa-solid fa-star text-rosegold mr-1"></i> Feature on Home</span>
+                <input type="checkbox" ${isFeatured ? 'checked' : ''} onchange="toggleReviewFeatured('${r.id}', this.checked)" class="rounded border-roseBorder text-dustyRose focus:ring-dustyRose w-3.5 h-3.5">
+              </label>
+            ` : ''}
 
             <div class="flex space-x-2 pt-1.5 border-t border-roseBorder">
               ${!isApproved ? `
@@ -2436,6 +2759,16 @@ window.adminReviewFilter = 'all';
         `;
       }).join('');
     }
+
+    window.toggleReviewFeatured = async function(reviewId, isFeatured) {
+      try {
+        await updateDoc(doc(db, "reviews", reviewId), { featuredOnHome: !!isFeatured });
+        showToast(isFeatured ? "Review featured on Home page!" : "Review removed from Home highlights.", "success");
+      } catch (err) {
+        console.error("Error updating featured status:", err);
+        showToast("Failed to update featured status.", "error");
+      }
+    };
 
     window.approveReview = async function(reviewId) {
       try {
@@ -3013,6 +3346,7 @@ window.adminReviewFilter = 'all';
       initApp();
       navTo('home');
       setFulfillment('Delivery');
+      initStoreReviewSection();
 
       const pickupDateInput = document.getElementById('pickup-date');
       if (pickupDateInput) {
